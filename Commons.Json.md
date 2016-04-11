@@ -1,8 +1,20 @@
 ###Commons.Json
 
-A lightweight library to map between .NET objects and JSON fluently and dynamically.
+Commons.Json is a lightweight library to map between .NET objects and JSON fluently and dynamically. The library is intended to provide a way that no any configuration or attribute is needed when mapping the JSON string to .NET object.
 
-  __Map the object to a JSON string__
+####Installation
+
+Commons.Json is delivered as a nuget package. It requries "Commons" package. You can get the package in [nuget.org](https://www.nuget.org/packages/Commons.Json/) and its dependency [Commons](https://www.nuget.org/packages/Commons)
+
+Or in nuget console, you can type following commands and directly install to your project
+
+    PM>install-package Commons.Json
+
+####Usage Guide
+
+#####Basic Mapping
+
+  * __Map the object to a JSON string__
 
   ```csharp
     public class Person
@@ -23,20 +35,21 @@ A lightweight library to map between .NET objects and JSON fluently and dynamica
     var json = JsonMapper.ToJson(person); // {"Name":"Joe","Age":25,"Nationality":"US","Gender":"Male"}
   ```
   
-  __Map a JSON string to a .NET object__
+  * __Map a JSON string to a .NET object__
 
   ```csharp
     // json string: {"Name":"Joe","Age":25, "Nationality":"US","Gender":"Male"}
     var person = JsonMapper.To<Person>(json);
   ```
 
-  __The mapper ignores the case__
+  * __The mapper ignores the case__
+
   ```csharp
     // json string: {"name":"Joe","AGE":25, "nationality":"US","gender":"Male"}
     var person = JsonMapper.To<Person>(json); // still get the same object with the person object defined priviously
   ```
 
-  __Map a JSON array to list__
+  * __Map a JSON array to list__
 
   ```csharp
     // json string: [{"Name":"Joe","Age":25, "Nationality":"US","Gender":"Male"}, {"Name":"John", "Age":27, "Nationality":"FR", "Gender":"Male"}, {"Name":"Jane","Age":23, "Nationality":"EN","Gender":"Female"}]
@@ -45,7 +58,7 @@ A lightweight library to map between .NET objects and JSON fluently and dynamica
 
   Note: only List<T> and T[] are supported for now.
 
-  __Map a JSON array to .NET array__
+  * __Map a JSON array to .NET array__
 
   ```csharp
     // json string : [0, 1, 3, 4, 5, 6]
@@ -55,7 +68,7 @@ A lightweight library to map between .NET objects and JSON fluently and dynamica
     var matrix = JsonMapper.To<int[][]>(json); // get an int matrix object.
   ```
 
-  __Map a collection to JSON array. You can map most of collection into a JSON array or a JSON object (for dictionary<string, T>)__
+  * __Map a collection to JSON array. You can map most of collection into a JSON array or a JSON object (for dictionary<string, T>)__
 
   ```csharp
     var jane = new Person{...};
@@ -65,7 +78,7 @@ A lightweight library to map between .NET objects and JSON fluently and dynamica
     var json = JsonMapper.ToJson(list);
   ```
 
-  __Map JSON primitives to .NET primtives and string__
+  * __Map JSON primitives to .NET primtives and string__
 
   ```csharp
     // json string: 5
@@ -86,7 +99,7 @@ A lightweight library to map between .NET objects and JSON fluently and dynamica
     var b = JsonMapper.To<bool>(json); // b : true
   ```
 
-  __Map .NET primitives and string to JSON__
+  * __Map .NET primitives and string to JSON__
 
   ```csharp
     var number = 100;
@@ -99,7 +112,7 @@ A lightweight library to map between .NET objects and JSON fluently and dynamica
     var json = JsonMapper.ToJson(str); // json string: "the demo string"
   ```
 
-  __Map an enum__
+  * __Map an enum__
 
   ```csharp
 	public enum Major
@@ -118,27 +131,235 @@ A lightweight library to map between .NET objects and JSON fluently and dynamica
     var major = JsonMapper.To<Major>(json); // major = Major.Art
 
     // Map the enum to JSON
-    var json = JsonMapper.ToJson(Major.Physics); // json = "Physics"
+    var json = JsonMapper.ToJson(Major.Physics); // json string: "Physics"
   ```
 
-  __Combine those things together...__
+  * __Combine those things together...__
 
-  __Only property with public getters are mapped from object to JSON__
+  ```csharp
+    public class Student
+    {
+        public string Name {get;set;}
+        public int Grade {get;set;}
+        public Major Major {get;set;}
+    }
 
-  __Only property with public setters are mapped from JSON to object__
+    public class School
+    {
+        public string Name {get;set;}
+        public List<Student> Students {get;set;}
+    }
 
-  __When no corresponding property is found on the object, it is ignored.__
+    // json string:
+    // {"Name": "some university", "Students": [{"Name": "Jane", "Grade": 2, "Major": "Art"}, {"Name": "Jason", "Grade": 3, "Major": "CS"}, {"Name":"Alan", "Grade":3, "Major":"Politics"}]}
+    var school = JsonMapper.To<School>(json);
+    var name = school.Name; // Name = "some university"
+    var students = school.Students;
+    var name1 = students[0].Name; // name1 = "Jane"
+    var grade1 = students[0].Grade; // grade1 = 2
+  ```
 
-  __You can tell the mapper to map an object property into a different name__ 
+  * __Only property with public getters are mapped from object to JSON__
 
-  __And not to map the property__
+  ```csharp
+    public class Employee
+    {
+        public class Employee()
+        {
+            Gender = "Male";
+        }
+        public string Name {get;set;}
+        public string Gender {get;private set;}
+        public string Position {private get;set;}
+    }
+    
+    //...
 
-  __Use a specific date time format__
+    var john = new Employee
+    {
+        Name = "John",
+        Position = "Manager"
+    }
 
-  __And use the default date time format__
+    var json = JsonMapper.ToJson(john); // json string: {"Name":"John","Gender":"Male"}
+
+  ```
+
+  * __Only property with public setters are mapped from JSON to object__
+
+  ```csharp
+    // json string: {"Name": "Jane", "Gender": "Female", "Position": "Director"}
+    var jane = JsonMapper.To<Employee>(json);
+    var gender = jane.Gender; // gender = "Male"
+  ```
+
+  * __When no corresponding property is found on the object, it is ignored__
+
+  ```csharp
+    // json string: {"Name": "John", "Position": "Director", "Age": 40}
+    var john = JsonMapper.To<Employee>(json);
+    var name = john.Name;
+    var position = john.Position;
+    //... The "Age" field is not mapped to the object.
+  ```
+
+#####Complex Situations
+
+  * __You can tell the mapper to map an object property into a different name__ 
+
+  ```csharp
+    // json string:
+    // {"School Name": "some university", "Students": [{"Student Name": "Jane", "Grade": 2, "Major": "Art"}, {"Student Name": "Jason", "Grade": 3, "Major": "CS"}, {"Student Name":"Alan", "Grade":3, "Major":"Politics"}]}
+    JsonMapper.For<School>().MapProperty(x => x.Name).With("School Name"); // case in-sensitive
+    JsonMapper.For<Student>().MapProperty(x => x.Name).With("Student Name"); // case in-sensitive
+
+    //...
+
+    var school = JsonMapper.To<School>(json);
+    var schoolName = school.Name; // schoolName = "some university"
+    var jason = school.Students[1].Name; // jason = "Jason"
+
+  ```
+
+  * __And not to map the property__
+
+  ```csharp
+    // json string:
+    // {"School Name": "some university", "Students": [{"Student Name": "Jane", "Grade": 2, "Major": "Art"}, {"Student Name": "Jason", "Grade": 3, "Major": "CS"}, {"Student Name":"Alan", "Grade":3, "Major":"Politics"}]}
+    JsonMapper.For<School>().MapProperty(x => x.Name).With("School Name"); // case in-sensitive
+    JsonMapper.For<Student>().MapProperty(x => x.Name).With("Student Name").Not.MapProperty(x => x.Grade); // case in-sensitive
+    
+    //... 
+    var school = JsonMapper.To<Employee>(json);
+    var jasonGrade = school.Students[1].Grade; // jasonGrade = 0. The value of the property that is not mapper is default(T)
+  ```
+
+  * __If the object does not have a default conctructor or you want to specify the constructor__
+
+  ```csharp
+    public class Book
+    {
+        public Book(string category)
+        {
+            Category = category;
+        }
+        public string Name {get;set;}
+        public string Aurthor {get;set;}
+        public string Category {get;private set;}
+    }
+
+    // json string: {"Name":"The Republic", "Author": "Plato"}
+    JsonMapper.For<Book>().ConstructWith(() => new Book("Philosophy"));
+
+    var book = JsonMapper.To<Book>(json);
+    var name = book.Name; // name = "The Republic"
+    var author = book.Author; // author = "Plato"
+    var category = book.Category; // category = "Philosophy"
+
+  ```
+
+  * __Use a specific date time format__
+
+  ```csharp
+    public class Baby
+    {
+        public string Name {get;set;}
+        public DateTime Dob {get;set;}
+    }
+
+    // json string: {"Name":"Cutie", "Dob":"04/11/2016"}
+    var cutie = JsonMapper.UseDateFormat("MM/dd/yyyy").To<Baby>(json);
+    var birthday = cutie.Dob; // birthday = 04/11/2016 00:00:00
+
+  ```
+
+  * __And use the default date time format for the current culture__
+
+
+  ```csharp
+
+    var baby = JsonMapper.UseDateFormat(string.Empty).To<Baby>(json);
+    //...
+  ```
 
   Now the date time format is univernal. In case you need to switch the date time format for some objects.
 
-  __Write your own JSON-Object converter__
+#####Work with JValue objects and Convert Manually
 
-  __Work with dynamic JSON object, array and primitives__
+  * __Manually convert from object to JSON__
+
+  ```csharp
+
+    public class Person
+    {
+        public string Name { get; set; }
+        public int Age { get; set; }
+        public string Nationality { get; set; }
+        public string Gender { get; set; }
+    }
+    
+    var person = new Person
+    {
+        Name = "Joe",
+        Age = 25,
+        Nationality = "US",
+        Gender = "Male"
+    };
+
+    var json = JsonMapper.ConvertToJson(person, p => 
+    {
+        var jsonObj = new JObject();
+        jsonObj.SetString("Person Name", p.Name);
+        jsonObj.SetInt32("Person Age", p.Age);
+        jsonObj.SetString("Nation", p.Nationality);
+        jsonObj.SetString("Sex", p.Gender);
+
+        return jsonObj;
+    });
+
+    // json string: {"Person Name": "Joe", "Person Age": 25, "Nation": "US", "Sex":"Male"}
+  ```
+  ** __Manually convert from JSON to object__
+
+  ```csharp
+    // json string: {"Person Name": "Joe", "Person Age": 25, "Nation": "US", "Sex":"Male"}
+    var person = JsonMapper.ConvertTo<Person>(json, jsonValue => 
+    {
+        var jsonObj = jsonValue as JObject;
+        var p = new Person();
+        p.Name = jsonObj.GetString("Person Name");
+        p.Age = jsonObj.GetInt32("Person Age");
+        p.Nationality = jsonObj.GetString("Nation");
+        p.Gender = jsonObj.GetString("Sex");
+
+        return p;
+    });
+    
+    var name = person.Name; // name = "Joe"
+    var age = person.Age; // age = 25
+    var nation = person.Nationality; // nation = "US"
+    var gender = person.Gender; // gender = "Male"
+
+  ```
+
+#####Dynamic JSON Manipulator
+
+  * __Work with dynamic JSON object__
+
+  ```csharp
+    // json string: {"Name":"A Storm of Swords", "Series":"A Song of Ice and Fire", "Author": "G.R.R.Martin", "Language": "English"}
+
+    dynamic novel = JsonMapper.Parse(json);
+    string name = novel.Name; // name = "A Storm of Swords"
+    string series = novel.Series; // series = "A Song of Ice and Fire"
+    string author = novel.Author; // author = "G.R.R.Matin"
+    string lang = novel.Language; // lang = "English"
+  ```
+  * __Dynamic JSON array__
+
+  ```csharp
+    // json string: [{"Name":"A Clash of Kings", "Series":"A Song of Ice and Fire", "Author": "G.R.R.Martin", "Language": "English"}, {"Name":"A Storm of Swords", "Series":"A Song of Ice and Fire", "Author": "G.R.R.Martin", "Language": "English"}] 
+    dynamic novels = JsonMapper.Parse(json);
+    string clash = novels[0].Name; // clash = "A Clash of Kings"
+    string storm = novels[1].Name; // storm = "A Storm of Swords"
+  ```

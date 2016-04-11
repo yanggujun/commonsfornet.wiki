@@ -1,4 +1,16 @@
-####Commons.Collections
+###Commons.Collections
+
+Commons.Collections provides the extensive collections beyond the ones in System.Collections
+
+####Installation
+
+Commons.Collections is delivered as a nuget packge. It is part of "Commons" package. You can get the package from [nuget.org](https://www.nuget.org/packages/Commons)
+
+Or you can directly install from nuget console by typing follwing commands:
+
+    PM>install-package Commons
+
+####Supported collections
 
   * __HashedMap__, a hash map (dictionary).
   

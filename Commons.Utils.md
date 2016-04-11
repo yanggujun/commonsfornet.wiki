@@ -1,5 +1,17 @@
 ###Commons.Utils
 
+Basic common utility for .NET development.
+
+####Installation
+
+Commons.Utils is delivered as a part of nuget package "Commons". You can dowlord the package from [nuget.org](https://www.nuget.org/packages/Commons)
+
+Or you can directly install from nuget console by typing following commands:
+
+    PM>install-package Commons
+
+####Supported utilities
+
   * __Atomic Primitives__
 
     The class libary provides the following atomic primitives for concurrent computing. Those .NET structures enable the compare and swap (CAS) or compare exchange capability.
