@@ -8,7 +8,7 @@ Commons.Utils is delivered as a part of nuget package "Commons". You can dowlord
 
 Or you can directly install from nuget console by typing following commands:
 
-    PM>install-package Commons
+    PM>Install-Package Commons
 
 ####Supported utilities
 

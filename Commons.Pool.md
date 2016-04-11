@@ -8,7 +8,7 @@ Commons.Pool is delivered as a nuget package. It requires "Commons" package. You
 
 or you can directly install from nuget console by typing following commands:
 
-    PM>install-package Commons.Pool
+    PM>Install-Package Commons.Pool
 
 ####Usage Guide
 

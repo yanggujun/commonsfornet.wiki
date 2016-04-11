@@ -1,6 +1,6 @@
 ###Commons.Json
 
-Commons.Json is a lightweight library to map between .NET objects and JSON fluently and dynamically. The library is intended to provide a way that no any configuration or attribute is needed when mapping the JSON string to .NET object.
+Commons.Json is a lightweight .NET JSON library. The library is intended to provide a way that no any configuration or attribute is needed when mapping the JSON string to .NET object and vice versa.
 
 ####Installation
 
@@ -8,7 +8,7 @@ Commons.Json is delivered as a nuget package. It requries "Commons" package. You
 
 Or in nuget console, you can type following commands and directly install to your project
 
-    PM>install-package Commons.Json
+    PM>Install-Package Commons.Json
 
 ####Usage Guide
 

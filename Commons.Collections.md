@@ -8,7 +8,7 @@ Commons.Collections is delivered as a nuget packge. It is part of "Commons" pack
 
 Or you can directly install from nuget console by typing follwing commands:
 
-    PM>install-package Commons
+    PM>Install-Package Commons
 
 ####Supported collections
 
