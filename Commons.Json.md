@@ -231,7 +231,7 @@ Or in nuget console, you can type following commands and directly install to you
     
     //... 
     var school = JsonMapper.To<Employee>(json);
-    var jasonGrade = school.Students[1].Grade; // jasonGrade = 0. The value of the property that is not mapper is default(T)
+    var jasonGrade = school.Students[1].Grade; // jasonGrade = 0. The value of the property that is not mapped is default(T)
   ```
 
   * __If the object does not have a default conctructor or you want to specify the constructor__
@@ -319,7 +319,7 @@ Or in nuget console, you can type following commands and directly install to you
 
     // json string: {"Person Name": "Joe", "Person Age": 25, "Nation": "US", "Sex":"Male"}
   ```
-  ** __Manually convert from JSON to object__
+  * __Manually convert from JSON to object__
 
   ```csharp
     // json string: {"Person Name": "Joe", "Person Age": 25, "Nation": "US", "Sex":"Male"}
