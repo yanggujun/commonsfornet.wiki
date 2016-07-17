@@ -56,8 +56,6 @@ Or in nuget console, you can type following commands and directly install to you
     var list = JsonMapper.To<List<Person>>(json);
   ```
 
-  Note: only List<T> and T[] are supported for now.
-
   * __Map a JSON array to .NET array__
 
   ```csharp
@@ -127,12 +125,36 @@ Or in nuget console, you can type following commands and directly install to you
 
     //...
 
-    // json string: "Art"
+    // JSON string: "Art"
     var major = JsonMapper.To<Major>(json); // major = Major.Art
 
     // Map the enum to JSON
     var json = JsonMapper.ToJson(Major.Physics); // json string: "Physics"
   ```
+
+  * __Map a nullable object__
+  ```csharp
+    public struct Simple
+    {
+        public int Count {get;set;}
+        public string Name {get;set;}
+    }
+
+    // JSON string: {"Name": "A Simple struct", "Count": 10}
+    var simple = JsonMapper.To<Simple?>(json);
+    var count = simple.Value.Count; // count = 10
+
+    public class Complex
+    {
+        public bool IsValid {get;set;}
+        public Simple? Simple{get;set;}
+    }
+
+    // JSON string: {"IsValid": true, "Simple": {"Name": "Simple in complex", "Count": 20}}
+    var comp = JsonMapper.To<Complex>(json);
+    var count = comp.Simple.Value.Count; // count = 20
+  ```
+
 
   * __Combine those things together...__
 
@@ -255,6 +277,112 @@ Or in nuget console, you can type following commands and directly install to you
     var name = book.Name; // name = "The Republic"
     var author = book.Author; // author = "Plato"
     var category = book.Category; // category = "Philosophy"
+
+  ```
+
+  * __Manually convert JSON string to an object__
+
+  ```csharp
+    public class Strange
+    {
+        public string StrangeProp1 {get;set;}
+        public string StrangeProp2 {get;set;}
+        public string StrangeProp3 {get;set;}
+    }
+
+    public class Nice
+    {
+        public string Nice1 {get;set;}
+        public Strange TheStranger {get;set;}
+    }
+    // json string: { "Nice1": "n1", "TheStranger": { "Normal1": "Value1", "Normal2": "Value2", "Normal3": "Value3"}
+
+    JsonMapper.For<Strange>().ConstructWith(x => 
+    {
+        var jsonObj = (JObect)x;
+        var strange = new Strange();
+        strange.StrangeProp1 = jsonObj.GetString("Normal1");
+        strange.StrangeProp2 = jsonObj.GetString("Normal2");
+        strange.StrangeProp3 = jsonObj.GetString("Normal3");
+        return strange;
+    });
+
+    var nice = JsonMapper.To<Nice>(json);
+    var prop1 = nice.TheStranger.StrangeProp1; // prop1 = "Value1"
+    var prop2 = nice.TheStranger.StrangeProp2; // prop2 = "Value2"
+    var prop3 = nice.TheStranger.StrangeProp3; // prop3 = "Value3"
+    
+  ```
+
+  * __Convert JSON into an interface__
+  ```csharp
+    public interface IAwesome
+    {
+        string WhyIamAwesome {get;set;}
+    }
+
+    public class Wonder : IAwesome
+    {
+        public string WhyIamAwesome {get;set;}
+    }
+
+    public class Destination
+    {
+        public string Place {get;set;}
+        public IAwesome Awesome {get;set;}
+    }
+
+    JsonMapper.For<IAwesome>().ConstructWith(() => new Wonder());
+    //JSON string: {"Place": "Giza", "Awesome": {"WhyIamAwesome": "Astonishing ancient pyramids"}}
+    var thing = JsonMapper.To<Destination>(json);
+    var reason = thing.Awesome.WhyIamAwesome; // reason = "Astonishing ancient pyramids"
+  ```
+
+  * __Manually construct an interface for multiple implementations__
+  ```csharp
+    public class Park : IAwesome
+    {
+        public string WhyIamAwesome {get;set;}
+        pubilc string BestSeason {get;set;}
+    }
+
+    public class Beach : IAwesome
+    {
+        public string WhyIamAwesome {get;set;}
+        public string Event {get;set;}
+    }
+
+    JsonMapper.For<IAwesome>().ConstructWith(x => 
+    {
+        var jsonObj = x as JObject;
+        IAwesome awe;
+        if (jsonObj.ContainsKey("BestSeason"))
+        {
+            var park = new Park();
+            park.BestSeason = jsonObj.GetString("BestSeason");
+            awe = park;
+        }
+        else if (jsonObj.ContainsKey("Event"))
+        {
+            var beach = new Beach();
+            beach.Event = jsonObj.GetString("Event");
+            awe = beach;
+        }
+        else
+        {
+            throw new ArgumentException();
+        }
+        awe.WhyIamAwesome = jsonObj.GetString("WhyIamAwesome");
+        return awe;
+    });
+
+    // JSON string: [{"Place": "Yellow Stone", "Awesome": {"WhyIamAwesome": "beautiful scenery", "BestSeason": "Autumn"}},{"Place": "Honululu", "Awesome": {"WhyIamAwesome": "Beautiful beach", "Event": "Surfing"}}]
+    var places = JsonMapper.To<List<Destination>>(json);
+    var park = (Park)places[0].Awesome;
+    var bestSeason = park.BestSeason; // bestSeason = "Autumn"
+
+    var beach = (Beach)places[1].Awesome;
+    var event = beach.Event; // event = "Surfing"
 
   ```
 
