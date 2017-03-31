@@ -314,7 +314,8 @@ Or in nuget console, you can type following commands and directly install to you
     }
     // json string: { "Nice1": "n1", "TheStranger": { "Normal1": "Value1", "Normal2": "Value2", "Normal3": "Value3"}
 
-    JsonMapper.For<Strange>().ConstructWith(x => 
+    var context = JsonMapper.NewContext();
+    context.For<Strange>(mapper => mapper.ConstructWith(x => 
     {
         var jsonObj = (JObect)x;
         var strange = new Strange();
@@ -322,9 +323,9 @@ Or in nuget console, you can type following commands and directly install to you
         strange.StrangeProp2 = jsonObj.GetString("Normal2");
         strange.StrangeProp3 = jsonObj.GetString("Normal3");
         return strange;
-    });
+    }));
 
-    var nice = JsonMapper.To<Nice>(json);
+    var nice = context.To<Nice>(json);
     var prop1 = nice.TheStranger.StrangeProp1; // prop1 = "Value1"
     var prop2 = nice.TheStranger.StrangeProp2; // prop2 = "Value2"
     var prop3 = nice.TheStranger.StrangeProp3; // prop3 = "Value3"
@@ -349,9 +350,10 @@ Or in nuget console, you can type following commands and directly install to you
         public IAwesome Awesome {get;set;}
     }
 
-    JsonMapper.For<IAwesome>().ConstructWith(() => new Wonder());
+    var context = JsonMapper.NewContext();
+    context.For<IAwesome>(mapper => mapper.ConstructWith(() => new Wonder()));
     //JSON string: {"Place": "Giza", "Awesome": {"WhyIamAwesome": "Astonishing ancient pyramids"}}
-    var thing = JsonMapper.To<Destination>(json);
+    var thing = context.To<Destination>(json);
     var reason = thing.Awesome.WhyIamAwesome; // reason = "Astonishing ancient pyramids"
   ```
 
@@ -369,7 +371,8 @@ Or in nuget console, you can type following commands and directly install to you
         public string Event {get;set;}
     }
 
-    JsonMapper.For<IAwesome>().ConstructWith(x => 
+    var context = JsonMapper.NewContext();
+    context.For<IAwesome>(mapper => mapper.ConstructWith(x => 
     {
         var jsonObj = x as JObject;
         IAwesome awe;
@@ -391,10 +394,10 @@ Or in nuget console, you can type following commands and directly install to you
         }
         awe.WhyIamAwesome = jsonObj.GetString("WhyIamAwesome");
         return awe;
-    });
+    }));
 
     // JSON string: [{"Place": "Yellow Stone", "Awesome": {"WhyIamAwesome": "beautiful scenery", "BestSeason": "Autumn"}},{"Place": "Honululu", "Awesome": {"WhyIamAwesome": "Beautiful beach", "Event": "Surfing"}}]
-    var places = JsonMapper.To<List<Destination>>(json);
+    var places = context.To<List<Destination>>(json);
     var park = (Park)places[0].Awesome;
     var bestSeason = park.BestSeason; // bestSeason = "Autumn"
 
@@ -430,8 +433,6 @@ Or in nuget console, you can type following commands and directly install to you
     var baby = JsonMapper.To<Baby>(json);
     //...
   ```
-
-  Now the date time format is univernal. In case you need to switch the date time format for some objects.
 
 #### Work with JValue objects and Convert Manually
 
