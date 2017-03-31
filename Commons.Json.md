@@ -1,10 +1,10 @@
 ###Commons.Json
 
-Commons.Json is a lightweight .NET JSON library. The library is intended to provide a way that no any configuration or attribute is needed when mapping the JSON string to .NET object and vice versa.
+Commons.Json is a fast, lightweight .NET JSON library. The library is intended to provide a way that no any configuration or attribute is needed when mapping the JSON string to .NET object and vice versa.
 
 ####Installation
 
-Commons.Json is delivered as a nuget package. It requries "Commons" package. You can get the package in [nuget.org](https://www.nuget.org/packages/Commons.Json/) and its dependency [Commons](https://www.nuget.org/packages/Commons)
+Commons.Json is delivered as a nuget package. You can get the package in [nuget.org](https://www.nuget.org/packages/Commons.Json/).
 
 Or in nuget console, you can type following commands and directly install to your project
 
@@ -136,6 +136,10 @@ Or in nuget console, you can type following commands and directly install to you
   ```csharp
     public struct Simple
     {
+  * __Map date time__
+
+    Serialize/deserialize date time in c# is quite slow. To speed up this operation, by default, JsonMapper is to map the date time with json string in "MM/dd/yyyy HH:mm:ss.fff". 
+
         public int Count {get;set;}
         public string Name {get;set;}
     }
@@ -227,17 +231,28 @@ Or in nuget console, you can type following commands and directly install to you
 
 #####Complex Situations
 
+  * __Map context__
+
+  By default, JsonMapper uses the default map context, which is initialized when JsonMapper is called on the first time.
+  
+  When you want different mapping behaviors (like map the property into a name other than the property name), a map context is needed in this situation.
+
+  Creating a map context may cause unwanted overhead. So it is recommended to use one map context across application or component. It is unwise to always create the map context when map configuration is needed.
+
+  Except the map configuration operation, which is usually done in the initialization phase of the application, other operations on map context is thread safe.
+
   * __You can tell the mapper to map an object property into a different name__ 
 
   ```csharp
     // json string:
     // {"School Name": "some university", "Students": [{"Student Name": "Jane", "Grade": 2, "Major": "Art"}, {"Student Name": "Jason", "Grade": 3, "Major": "CS"}, {"Student Name":"Alan", "Grade":3, "Major":"Politics"}]}
-    JsonMapper.For<School>().MapProperty(x => x.Name).With("School Name"); // case in-sensitive
-    JsonMapper.For<Student>().MapProperty(x => x.Name).With("Student Name"); // case in-sensitive
+    var context = JsonMapper.NewContext();
+    context.For<School>(mapper => mapper.MapProperty(x => x.Name).With("School Name")); // case in-sensitive
+    context.For<Student>(mapper => mapper.MapProperty(x => x.Name).With("Student Name")); // case in-sensitive
 
     //...
 
-    var school = JsonMapper.To<School>(json);
+    var school = context.To<School>(json);
     var schoolName = school.Name; // schoolName = "some university"
     var jason = school.Students[1].Name; // jason = "Jason"
 
@@ -248,11 +263,12 @@ Or in nuget console, you can type following commands and directly install to you
   ```csharp
     // json string:
     // {"School Name": "some university", "Students": [{"Student Name": "Jane", "Grade": 2, "Major": "Art"}, {"Student Name": "Jason", "Grade": 3, "Major": "CS"}, {"Student Name":"Alan", "Grade":3, "Major":"Politics"}]}
-    JsonMapper.For<School>().MapProperty(x => x.Name).With("School Name"); // case in-sensitive
-    JsonMapper.For<Student>().MapProperty(x => x.Name).With("Student Name").Not.MapProperty(x => x.Grade); // case in-sensitive
+    var context = JsonMapper.NewContext();
+    context.For<School>(mapper => mapper.MapProperty(x => x.Name).With("School Name")); // case in-sensitive
+    context.For<Student>(mapper => mapper.MapProperty(x => x.Name).With("Student Name").Not.MapProperty(x => x.Grade)); // case in-sensitive
     
     //... 
-    var school = JsonMapper.To<Employee>(json);
+    var school = context.To<Employee>(json);
     var jasonGrade = school.Students[1].Grade; // jasonGrade = 0. The value of the property that is not mapped is default(T)
   ```
 
@@ -271,9 +287,10 @@ Or in nuget console, you can type following commands and directly install to you
     }
 
     // json string: {"Name":"The Republic", "Author": "Plato"}
-    JsonMapper.For<Book>().ConstructWith(() => new Book("Philosophy"));
+    var context = JsonMapper.NewContext();
+    context.For<Book>(mapper => mapper.ConstructWith(() => new Book("Philosophy")));
 
-    var book = JsonMapper.To<Book>(json);
+    var book = context.To<Book>(json);
     var name = book.Name; // name = "The Republic"
     var author = book.Author; // author = "Plato"
     var category = book.Category; // category = "Philosophy"
@@ -388,6 +405,8 @@ Or in nuget console, you can type following commands and directly install to you
 
   * __Use a specific date time format__
 
+  When the default date time format is not intended, a specific format can be specified on the map context.
+
   ```csharp
     public class Baby
     {
@@ -396,17 +415,19 @@ Or in nuget console, you can type following commands and directly install to you
     }
 
     // json string: {"Name":"Cutie", "Dob":"04/11/2016"}
-    var cutie = JsonMapper.UseDateFormat("MM/dd/yyyy").To<Baby>(json);
+
+    var cutie = JsonMapper.NewContext().UseDateFormat("MM/dd/yyyy").To<Baby>(json);
     var birthday = cutie.Dob; // birthday = 04/11/2016 00:00:00
 
   ```
 
   * __And use the default date time format for the current culture__
 
+  When serialize or deserialize directly through JsonMapper instead of map context, the default date time format is always used.
 
   ```csharp
 
-    var baby = JsonMapper.UseDateFormat(string.Empty).To<Baby>(json);
+    var baby = JsonMapper.To<Baby>(json);
     //...
   ```
 
@@ -425,6 +446,7 @@ Or in nuget console, you can type following commands and directly install to you
         public string Nationality { get; set; }
         public string Gender { get; set; }
     }
+
     
     var person = new Person
     {
