@@ -1,8 +1,8 @@
-###Commons.Json
+## Commons.Json
 
 Commons.Json is a fast, lightweight .NET JSON library. The library is intended to provide a way that no any configuration or attribute is needed when mapping the JSON string to .NET object and vice versa.
 
-####Installation
+### Installation
 
 Commons.Json is delivered as a nuget package. You can get the package in [nuget.org](https://www.nuget.org/packages/Commons.Json/).
 
@@ -10,9 +10,9 @@ Or in nuget console, you can type following commands and directly install to you
 
     PM>Install-Package Commons.Json
 
-####Usage Guide
+### Usage Guide
 
-#####Basic Mapping
+#### Basic Mapping
 
   * __Map the object to a JSON string__
 
@@ -229,7 +229,7 @@ Or in nuget console, you can type following commands and directly install to you
     //... The "Age" field is not mapped to the object.
   ```
 
-#####Complex Situations
+#### Complex Situations
 
   * __Map context__
 
@@ -433,7 +433,7 @@ Or in nuget console, you can type following commands and directly install to you
 
   Now the date time format is univernal. In case you need to switch the date time format for some objects.
 
-#####Work with JValue objects and Convert Manually
+#### Work with JValue objects and Convert Manually
 
   * __Manually convert from object to JSON__
 
@@ -492,7 +492,7 @@ Or in nuget console, you can type following commands and directly install to you
 
   ```
 
-#####Dynamic JSON Manipulator
+### Dynamic JSON Manipulator
 
   * __Work with dynamic JSON object__
 
