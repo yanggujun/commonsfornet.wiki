@@ -131,15 +131,15 @@ Or in nuget console, you can type following commands and directly install to you
     // Map the enum to JSON
     var json = JsonMapper.ToJson(Major.Physics); // json string: "Physics"
   ```
+  * __Map date time__
+
+    Serialize/deserialize date time in c# is quite slow. To speed up this operation, by default, JsonMapper is to map the date time with json string in "MM/dd/yyyy HH:mm:ss.fff". 
+
 
   * __Map a nullable object__
   ```csharp
     public struct Simple
     {
-  * __Map date time__
-
-    Serialize/deserialize date time in c# is quite slow. To speed up this operation, by default, JsonMapper is to map the date time with json string in "MM/dd/yyyy HH:mm:ss.fff". 
-
         public int Count {get;set;}
         public string Name {get;set;}
     }
