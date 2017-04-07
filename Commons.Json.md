@@ -41,14 +41,6 @@ Or in nuget console, you can type following commands and directly install to you
     // json string: {"Name":"Joe","Age":25, "Nationality":"US","Gender":"Male"}
     var person = JsonMapper.To<Person>(json);
   ```
-
-  * __The mapper ignores the case__
-
-  ```csharp
-    // json string: {"name":"Joe","AGE":25, "nationality":"US","gender":"Male"}
-    var person = JsonMapper.To<Person>(json); // still get the same object with the person object defined priviously
-  ```
-
   * __Map a JSON array to list__
 
   ```csharp
