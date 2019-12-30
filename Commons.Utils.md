@@ -1,8 +1,8 @@
-###Commons.Utils
+## Commons.Utils
 
 Basic common utility for .NET development.
 
-####Installation
+### Installation
 
 Commons.Utils is delivered as a part of nuget package "Commons". You can dowlord the package from [nuget.org](https://www.nuget.org/packages/Commons)
 
@@ -10,7 +10,39 @@ Or you can directly install from nuget console by typing following commands:
 
     PM>Install-Package Commons
 
-####Supported utilities
+### Commons.Reflect
+A utility for creating objects and accessing object properties by reflection
+  * Create a new object with default constructor
+
+```csharp
+            var simpleType = typeof(Simple);
+            var invoker = Reflector.GetInvoker(simpleType);
+            var simple = (Simple)invoker.NewInstance();
+```
+
+  * Accessing object properties
+```csharp
+            var simple = new Simple
+            {
+                FieldA = "ValueA",
+                FieldB = 1912,
+                FieldC = 1412.2,
+                FieldD = true
+            };
+
+            var invoker = Reflector.GetInvoker(typeof(Simple));
+            var fa = (string)invoker.GetProperty(simple, "FieldA");
+
+            var fb = (int)invoker.GetProperty(simple, "FieldB");
+
+            var fc = (double)invoker.GetProperty(simple, "FieldC");
+
+            var fd = (bool)invoker.GetProperty(simple, "FieldD");
+
+```
+           
+
+### Supported utilities
 
   * __Atomic Primitives__
 
