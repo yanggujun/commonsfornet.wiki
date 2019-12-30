@@ -26,11 +26,12 @@ or you can directly install from nuget console by typing following commands:
 
       // Create a new pool.
       var sqlFactory = new DefaultDbConnectionFactory(connectionString);
-      var connectionPool = poolManager.NewPool<IDbConnection>()
-                                      .InitialSize(0)
-                                      .MaxSize(10)
-                                      .WithFactory(sqlFactory)
-                                      .Instance();
+      var connectionPool = poolManager.NewPool<IDbConnection>(c =>
+                           {
+                                c.InitialSize = 0;
+                                c.MaxSize = 10;
+                                c.ByFactory(sqlFactory);
+                           });
 
       //...
       var connection = connectionPool.Acquire();
